@@ -1,9 +1,15 @@
-// Library entry point. Re-exports the framework-agnostic core so the package
-// can be imported from a backend or a frontend:
+// Library entry point: VestPay off-chain bindings (MeshJS).
 //
-//   import { GiftCardContract, getGiftCardValidators } from "vestpay-off-chain";
+//   import { lockParts, withdrawParts, vestPayDatumToData } from "vestpay-off-chain";
 //
-// Node-only helpers (reading the blueprint from disk, building a wallet from
-// environment variables) live behind the "vestpay-off-chain/node"
+// Framework-agnostic and browser-safe: datum encoding/math, script loading
+// from the bundled blueprint, VestPay + treasury PartEntry builders, and
+// provider selection. Node-only helpers (env loading, mnemonic wallet,
+// build/sign/submit client) live behind the "vestpay-off-chain/node"
 // subpath so they never reach a browser bundle.
-export * from "./contract.js";
+
+export * from "./vestpay/datum.js";
+export * from "./vestpay/script.js";
+export * from "./vestpay/builders.js";
+export * from "./treasury/builders.js";
+export * from "./provider.js";

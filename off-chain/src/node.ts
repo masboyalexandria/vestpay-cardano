@@ -1,64 +1,56 @@
+// Node-only helpers: environment loading, a mnemonic-backed wallet, and a
+// build/sign/submit client for VestPay on preprod (or a local Yaci devnet
+// when INDEXER_URL is set in the shared ../.env).
+//
+// Secrets come from the environment only (MNEMONIC, provider keys) — never
+// hardcode them. See .env.example. Frontends import the package root and
+// build their own CIP-30 wallet instead.
+
 import { existsSync } from "node:fs";
 
 import { config as loadDotenv } from "dotenv";
 import {
-  BlockfrostProvider,
   customNetwork,
+  deserializeAddress,
   MeshWallet,
-  NetworkInput,
+  TxBuilder,
   YaciProvider,
+  type NetworkInput,
+  type PartEntry,
+  type UTxO,
 } from "@meshsdk/core";
+import { slotStart } from "@contracts-library/meshjs";
 
-import { GiftCardContract } from "./contract.js";
+import { makeProviderWithInfo, type ProviderInfo } from "./provider.js";
+import {
+  parseVestPayDatumCbor,
+  type VestPayDatum,
+} from "./vestpay/datum.js";
+import { vestpayScriptAddress, vestpayScriptHash } from "./vestpay/script.js";
+import {
+  cancelParts,
+  lockParts,
+  pauseParts,
+  withdrawParts,
+} from "./vestpay/builders.js";
 
-// Node-only helpers: reading configuration from the environment and wiring up a
-// provider + wallet. Importing this in a browser bundle would pull in `node:fs`
-// (via dotenv); frontends import the package root ("." → ./contract), which
-// already carries the bundled blueprint, and build their own BrowserWallet.
-
-const NETWORK_IDS = { preview: 0, preprod: 0, mainnet: 1 } as const;
-export type Network = keyof typeof NETWORK_IDS;
-
-// Demeter's Blockfrost-compatible API, authenticated by the key in the hostname.
-const demeterUrl = (network: Network, apiKey: string) =>
-  `https://${apiKey}.cardano-${network}.blockfrost-m1.demeter.run/api/v0`;
-
-// How this project reaches the chain. The choice is driven entirely by the
-// shared ../.env, which is the cardano-init interface contract's connection
-// seam — this code never names the tool that wrote it:
-//
-//   • INDEXER_URL set → a local devnet is up (e.g. Yaci DevKit). Use a
-//     YaciProvider against its Blockfrost-compatible API; no API key is
-//     needed, and the devnet's faucet (YACI_ADMIN_URL) can fund wallets.
-//   • INDEXER_URL absent → Demeter's Blockfrost-compatible API, which needs
-//     DEMETER_API_KEY.
-export type ChainProvider = BlockfrostProvider | YaciProvider;
-
-export type ProviderConfig =
-  | { kind: "yaci"; url: string; adminUrl?: string }
-  | { kind: "blockfrost"; url: string };
-
-export type GiftCardEnv = {
-  network: Network;
+export interface VestPayEnv {
+  network: ProviderInfo["network"];
   networkId: 0 | 1;
-  provider: ProviderConfig;
+  providerKind: ProviderInfo["kind"];
   mnemonic: string[];
-};
+}
 
 export type EnvResult =
-  | { ok: true; env: GiftCardEnv }
+  | { ok: true; env: VestPayEnv }
   | { ok: false; missing: string[] };
 
 /**
- * Load configuration from the environment. Reads the given dotenv files (the
- * shared `../.env` for CARDANO_NETWORK + the infrastructure connection details,
- * and the gitignored `.env.local` for secrets) without overriding anything
- * already set in `process.env`.
- *
- * Connecting to a local devnet (INDEXER_URL set): requires MNEMONIC.
- * Connecting to Demeter (INDEXER_URL absent): requires DEMETER_API_KEY and
- * MNEMONIC. CARDANO_NETWORK is optional (preview | preprod | mainnet;
- * default preview).
+ * Load configuration from the environment. Reads the shared ../.env (the
+ * cardano-init connection seam: CARDANO_NETWORK, INDEXER_URL, …) and the
+ * gitignored .env.local / .env for secrets, without overriding process.env.
+ * Only MNEMONIC is required: the provider defaults to keyless Koios
+ * preprod, so no provider key is needed to transact.
  */
 export function loadEnv(
   envFiles = ["../.env", ".env.local", ".env"],
@@ -66,69 +58,28 @@ export function loadEnv(
   for (const path of envFiles) {
     if (existsSync(path)) loadDotenv({ path, override: false });
   }
-
-  const network = (process.env.CARDANO_NETWORK ?? "preview") as Network;
-  const mnemonicRaw = process.env.MNEMONIC ?? "";
-  const indexerUrl = (process.env.INDEXER_URL ?? "").trim();
-
-  const missing: string[] = [];
-  if (!(network in NETWORK_IDS))
-    missing.push("CARDANO_NETWORK (one of preview|preprod|mainnet)");
-
-  // The connection seam: a local devnet (INDEXER_URL) wins over Demeter.
-  let provider: ProviderConfig;
-  if (indexerUrl) {
-    const adminUrl = (process.env.YACI_ADMIN_URL ?? "").trim();
-    provider = { kind: "yaci", url: indexerUrl, adminUrl: adminUrl || undefined };
-  } else {
-    const apiKey = (process.env.DEMETER_API_KEY ?? "").trim();
-    if (!apiKey) missing.push("DEMETER_API_KEY (or start a local devnet: INDEXER_URL)");
-    provider = {
-      kind: "blockfrost",
-      url: demeterUrl(network in NETWORK_IDS ? network : "preview", apiKey),
-    };
-  }
-
-  // A signing wallet is needed in both modes.
-  if (!mnemonicRaw.trim()) missing.push("MNEMONIC");
-  if (missing.length > 0) return { ok: false, missing };
-
+  const info = makeProviderWithInfo(process.env);
+  const mnemonicRaw = (process.env.MNEMONIC ?? "").trim();
+  if (!mnemonicRaw) return { ok: false, missing: ["MNEMONIC"] };
   return {
     ok: true,
     env: {
-      network,
-      networkId: NETWORK_IDS[network],
-      provider,
-      mnemonic: mnemonicRaw.trim().split(/\s+/),
+      network: info.network,
+      networkId: info.networkId,
+      providerKind: info.kind,
+      mnemonic: mnemonicRaw.split(/\s+/),
     },
   };
 }
 
-/** Construct the chain provider described by the resolved environment. */
-export function createProvider(config: ProviderConfig): ChainProvider {
-  if (config.kind === "yaci") {
-    // Two-arg form wires up the faucet/topup admin API when available.
-    return config.adminUrl
-      ? new YaciProvider(config.url, config.adminUrl)
-      : new YaciProvider(config.url);
-  }
-  // A URL (not a project id) selects Mesh's custom-endpoint mode.
-  return new BlockfrostProvider(config.url);
-}
-
 /**
- * The network to build for. A public network is known by name. A local
- * devnet is described as a `customNetwork` with its own slot clock (it
- * restarts with a new genesis): its slot length and epoch length from the
- * indexer's `/genesis` when it serves one (else 1 s slots), and its start from
- * the latest block's time and slot.
+ * The network to build for. Public networks are known by name; a local
+ * Yaci devnet is described as a customNetwork derived from its latest
+ * block (it restarts with a new genesis).
  */
-export async function resolveNetwork(
-  env: GiftCardEnv,
-  provider: ChainProvider,
-): Promise<NetworkInput> {
-  if (env.provider.kind !== "yaci") return env.network;
-
+export async function resolveNetwork(info: ProviderInfo): Promise<NetworkInput> {
+  if (info.kind !== "yaci") return info.network;
+  const provider = info.provider as YaciProvider;
   let slotLengthMs = 1000;
   let epochLength = 432000;
   let magic: number | undefined;
@@ -155,26 +106,36 @@ export async function resolveNetwork(
   });
 }
 
-/**
- * Wire up a provider (Yaci devnet or Demeter, per the environment), a
- * mnemonic-backed MeshWallet, and a GiftCardContract. The contract uses the
- * blueprint bundled at build time. The wallet is initialized and ready to use.
- * Backend convenience; a frontend passes its CIP-30 wallet API and constructs
- * GiftCardContract directly.
- */
-export async function createGiftCardContractFromEnv(options: {
-  env: GiftCardEnv;
-}): Promise<{
-  contract: GiftCardContract;
+export interface VestPayClient {
+  provider: ProviderInfo["provider"];
+  providerKind: ProviderInfo["kind"];
+  network: ProviderInfo["network"];
+  networkId: 0 | 1;
   wallet: MeshWallet;
-  provider: ChainProvider;
-}> {
-  const { env } = options;
-  // The wallet and the contract share this one provider object on purpose:
-  // MeshWallet reads its UTxOs through the provider's shared cache (kept for
-  // 10 s), and each transaction's submit() clears that cache, so the next
-  // build sees the UTxOs the last one spent as gone.
-  const provider = createProvider(env.provider);
+  txBuilder: TxBuilder;
+  /** Wallet payment key hash (56 hex) — the default locker/beneficiary. */
+  walletKeyHash: string;
+  /** Build parts with the wallet as payer, sign, submit; returns tx hash. */
+  submitParts(parts: PartEntry[]): Promise<string>;
+  /** Slot-aligned validity lower bound for "now" (POSIX ms). */
+  validFromNow(): number;
+  /** All schedule UTxOs at the VestPay script address, with parsed datums. */
+  fetchSchedules(): Promise<{ utxo: UTxO; datum: VestPayDatum }[]>;
+  /** One schedule UTxO by "<txHash>#<index>" or bare txHash. */
+  findSchedule(ref: string): Promise<{ utxo: UTxO; datum: VestPayDatum }>;
+  createSchedule(datum: VestPayDatum): Promise<string>;
+  withdraw(ref: string): Promise<string>;
+  pause(ref: string): Promise<string>;
+  resume(ref: string): Promise<string>;
+  cancel(ref: string): Promise<string>;
+}
+
+/** Wire up provider + wallet + TxBuilder from the resolved environment. */
+export async function createVestPayClient(env: VestPayEnv): Promise<VestPayClient> {
+  const info = makeProviderWithInfo(process.env);
+  // Wallet and builder share one provider object: MeshWallet caches UTxO
+  // reads for 10 s and a submit through the provider clears that cache.
+  const provider = info.provider;
   const wallet = new MeshWallet({
     networkId: env.networkId,
     fetcher: provider,
@@ -182,25 +143,102 @@ export async function createGiftCardContractFromEnv(options: {
     key: { type: "mnemonic", words: env.mnemonic },
   });
   await wallet.init();
-
-  const contract = new GiftCardContract({
+  const txBuilder = new TxBuilder({
+    network: await resolveNetwork(info),
     provider,
-    network: await resolveNetwork(env, provider),
-    wallet,
   });
+  const changeAddress = await wallet.getChangeAddress();
+  const walletKeyHash = deserializeAddress(changeAddress).pubKeyHash;
+  if (!walletKeyHash) throw new Error("Wallet change address has no payment key hash");
 
-  return { contract, wallet, provider };
+  const scriptAddress = () => vestpayScriptAddress(env.networkId);
+
+  const client: VestPayClient = {
+    provider,
+    providerKind: info.kind,
+    network: env.network,
+    networkId: env.networkId,
+    wallet,
+    txBuilder,
+    walletKeyHash,
+    async submitParts(parts) {
+      const built = await txBuilder.build(parts, { payer: wallet });
+      await built.sign();
+      await built.submit();
+      return built.txHash;
+    },
+    validFromNow() {
+      return slotStart(txBuilder, Date.now());
+    },
+    async fetchSchedules() {
+      const utxos = await provider.fetchAddressUTxOs(scriptAddress());
+      const schedules: { utxo: UTxO; datum: VestPayDatum }[] = [];
+      for (const utxo of utxos) {
+        if (!utxo.output.plutusData) continue;
+        try {
+          schedules.push({ utxo, datum: parseVestPayDatumCbor(utxo.output.plutusData) });
+        } catch {
+          // Foreign datum at the script address: not a VestPay schedule.
+        }
+      }
+      return schedules;
+    },
+    async findSchedule(ref) {
+      const [txHash, indexRaw] = ref.split("#");
+      const index = indexRaw === undefined ? undefined : Number(indexRaw);
+      const schedules = await client.fetchSchedules();
+      const found = schedules.find(
+        (s) =>
+          s.utxo.input.txHash === txHash &&
+          (index === undefined || s.utxo.input.outputIndex === index),
+      );
+      if (!found) throw new Error(`No VestPay schedule UTxO found for ${ref}`);
+      return found;
+    },
+    async createSchedule(datum) {
+      return client.submitParts(lockParts({ datum, networkId: env.networkId }));
+    },
+    async withdraw(ref) {
+      const { utxo, datum } = await client.findSchedule(ref);
+      return client.submitParts(
+        withdrawParts({ utxo, datum, validFrom: client.validFromNow() }),
+      );
+    },
+    async pause(ref) {
+      const { utxo, datum } = await client.findSchedule(ref);
+      return client.submitParts(pauseParts({ utxo, datum, paused: true }));
+    },
+    async resume(ref) {
+      const { utxo, datum } = await client.findSchedule(ref);
+      return client.submitParts(pauseParts({ utxo, datum, paused: false }));
+    },
+    async cancel(ref) {
+      const { utxo, datum } = await client.findSchedule(ref);
+      return client.submitParts(
+        cancelParts({ utxo, datum, validFrom: client.validFromNow() }),
+      );
+    },
+  };
+  return client;
 }
+
+/** Script identifiers for status output (throws without a blueprint). */
+export function vestpayIdentifiers(networkId: 0 | 1 = 0): {
+  scriptHash: string;
+  scriptAddress: string;
+} {
+  return {
+    scriptHash: vestpayScriptHash(),
+    scriptAddress: vestpayScriptAddress(networkId),
+  };
+}
+
 /**
- * On a local Yaci devnet, fund an address from the built-in faucet so a fresh
- * wallet has something to spend. No-op on Demeter (use a pre-funded wallet
- * there). Requires YACI_ADMIN_URL to have been published to ../.env by the
- * devnet's `just dev`.
- *
- * `ada` is the amount in **ADA** (Yaci's topup unit), not lovelace.
+ * On a local Yaci devnet, fund an address from the built-in faucet
+ * (amount in ADA). No-op on public networks (use the preprod faucet).
  */
 export async function topupOnDevnet(
-  provider: ChainProvider,
+  provider: ProviderInfo["provider"],
   address: string,
   ada: string,
 ): Promise<boolean> {
