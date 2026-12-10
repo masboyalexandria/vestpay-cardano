@@ -1,6 +1,12 @@
 // Frontend configuration from Vite env vars (see .env.example).
 // Defaults work keyless: Koios preprod, the deployed VestPay validator,
 // and the preprod CardanoScan explorer.
+//
+// Koios preprod sends no Access-Control-Allow-Origin on actual
+// responses, so browsers block direct calls. In the browser the Koios
+// provider therefore targets the same-origin /api/koios proxy (Vercel
+// rewrite in production, Vite proxy in dev/preview). Outside a browser
+// (tests, tooling) it falls back to the direct Koios URL.
 
 import { BlockfrostProvider, KoiosProvider } from "@meshsdk/core";
 
@@ -23,6 +29,16 @@ const DEFAULT_EXPLORER_BASE = "https://preprod.cardanoscan.io";
 
 const demeterUrl = (apiKey: string) =>
   `https://${apiKey}.cardano-preprod.blockfrost-m1.dmtr.host/api/v0`;
+
+/** Base URL for the Koios provider: same-origin proxy in the browser. */
+export function koiosBaseUrl(origin?: string): string {
+  const resolvedOrigin =
+    origin ??
+    (typeof window !== "undefined" ? window.location.origin : undefined);
+  return resolvedOrigin
+    ? `${resolvedOrigin}/api/koios`
+    : "https://preprod.koios.rest/api/v1";
+}
 
 function env(name: string): string {
   const value = (import.meta.env[name] as string | undefined) ?? "";
@@ -52,9 +68,21 @@ export function loadConfig(): AppConfig {
     provider = new BlockfrostProvider(demeterUrl(demeterKey));
     providerLabel = "Demeter preprod (Blockfrost-compatible)";
   } else {
-    provider = koiosKey
+    const koios = koiosKey
       ? new KoiosProvider("preprod", koiosKey)
       : new KoiosProvider("preprod");
+    // Point the provider at the same-origin proxy (see koiosBaseUrl).
+    // KoiosProvider's base-URL constructor overload always sends an
+    // Authorization header ("Bearer undefined" without a token), which
+    // Koios rejects with 403 — so override baseURL on the
+    // network-constructed instance instead; that branch only sends the
+    // header when a token is actually configured.
+    (
+      koios as unknown as {
+        _axiosInstance: { defaults: { baseURL?: string } };
+      }
+    )._axiosInstance.defaults.baseURL = koiosBaseUrl();
+    provider = koios;
     if (koiosKey) providerLabel = "Koios preprod";
   }
 

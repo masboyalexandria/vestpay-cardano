@@ -81,7 +81,9 @@ just test      # 20 Aiken validator checks + off-chain unit tests + frontend tes
 just frontend  # run the dApp locally against Cardano preprod
 ```
 
-The frontend runs against preprod out of the box (keyless Koios).
+The frontend runs against preprod out of the box (keyless Koios,
+proxied same-origin at `/api/koios` because Koios sends no CORS
+headers — see `frontend/vercel.json` / `frontend/vite.config.ts`).
 Copy `frontend/.env.example` to `frontend/.env` to use your own
 provider key instead (Demeter or Blockfrost) or to point at a
 different script address. In the app you can connect a CIP-30

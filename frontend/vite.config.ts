@@ -34,6 +34,19 @@ function cborCycleShim(): Plugin {
 // pbkdf2 in @meshsdk/core-cst); the wasm + node-polyfills plugins let Vite
 // bundle them for the browser. Build target esnext keeps top-level await
 // native, so no TLA transform plugin is needed.
+//
+// Koios preprod sends no Access-Control-Allow-Origin on actual responses,
+// so browsers block direct calls. Route Koios same-origin at /api/koios:
+// this proxy covers local dev/preview; production uses the equivalent
+// rewrite in vercel.json.
+const koiosProxy = {
+  "/api/koios": {
+    target: "https://preprod.koios.rest",
+    changeOrigin: true,
+    rewrite: (path: string) => path.replace(/^\/api\/koios/, "/api/v1"),
+  },
+};
+
 export default defineConfig({
   plugins: [
     cborCycleShim(),
@@ -41,6 +54,12 @@ export default defineConfig({
     wasm(),
     nodePolyfills({ globals: { Buffer: true, process: true } }),
   ],
+  server: {
+    proxy: koiosProxy,
+  },
+  preview: {
+    proxy: koiosProxy,
+  },
   build: {
     target: "esnext",
   },
