@@ -153,3 +153,12 @@ claimed the entire remainder (89.414248 tADA) in tx
 second schedule created from the live frontend (5 tADA, tx
 `c0e8a24bb9ce7f71c97a05ce6fa2c46c90ed1deb058e02e629117740fdf5b63c`)
 is also live on preprod.
+
+## Frontend live demo (vestpay-olive.vercel.app)
+
+The hosted dApp was exercised end-to-end on preprod with its demo
+wallet: schedule created from the UI (5 tADA, 10-minute vesting,
+tx [`c0e8a24bb9ce7f71c97a05ce6fa2c46c90ed1deb058e02e629117740fdf5b63c`](https://preprod.cexplorer.io/tx/c0e8a24bb9ce7f71c97a05ce6fa2c46c90ed1deb058e02e629117740fdf5b63c),
+block 5512829), then fully withdrawn from the UI after vesting
+(tx [`d2ff5663db1d3ae86b12223f70d6ca634c268bef8e1c25dc84c225fb3a1f7ce0`](https://preprod.cexplorer.io/tx/d2ff5663db1d3ae86b12223f70d6ca634c268bef8e1c25dc84c225fb3a1f7ce0),
+block 5512872; wallet balance 104.825963 → 109.537683 tADA).
