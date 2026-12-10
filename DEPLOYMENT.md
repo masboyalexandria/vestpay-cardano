@@ -162,3 +162,11 @@ tx [`c0e8a24bb9ce7f71c97a05ce6fa2c46c90ed1deb058e02e629117740fdf5b63c`](https://
 block 5512829), then fully withdrawn from the UI after vesting
 (tx [`d2ff5663db1d3ae86b12223f70d6ca634c268bef8e1c25dc84c225fb3a1f7ce0`](https://preprod.cexplorer.io/tx/d2ff5663db1d3ae86b12223f70d6ca634c268bef8e1c25dc84c225fb3a1f7ce0),
 block 5512872; wallet balance 104.825963 → 109.537683 tADA).
+
+Judge-path check (fresh demo wallet with a single faucet-style UTxO):
+schedule created (tx `069244ae7dd6406b33f088ac571b29cf2051f831f684a0bb6f6219001d2aeffd`,
+block 5512881), then a partial withdrawal (tx
+`d6fe149510b6679b8b59dac0ad8aee284931b2838a05f588b7f971a72dc8ea96`,
+block 5512887) after the app automatically split off a collateral
+UTxO — the full create → partial-withdraw path works from a
+single-UTxO wallet.

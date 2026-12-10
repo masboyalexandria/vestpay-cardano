@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { formatAda, formatTime, parseAdaToLovelace } from "../format";
 import { assertValidVestPayDatum, type VestPayDatum } from "../vestpay/datum";
@@ -43,9 +43,21 @@ export function CreateForm({ connected, balance, onSubmitted }: CreateFormProps)
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Default the beneficiary to the connected wallet (editable).
+  // Default the beneficiary to the connected wallet (editable). The
+  // auto-filled value follows wallet changes (forget/recreate, switching
+  // wallets); an address the user typed manually is kept.
+  const autoBeneficiaryRef = useRef<string>("");
   useEffect(() => {
-    if (connected) setBeneficiary((prev) => prev || connected.changeAddress);
+    setBeneficiary((prev) => {
+      if (!connected) {
+        return prev === autoBeneficiaryRef.current ? "" : prev;
+      }
+      if (prev === "" || prev === autoBeneficiaryRef.current) {
+        autoBeneficiaryRef.current = connected.changeAddress;
+        return connected.changeAddress;
+      }
+      return prev;
+    });
   }, [connected]);
 
   const effectiveDurationMs = useMemo(() => {
