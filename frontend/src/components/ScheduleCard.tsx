@@ -11,6 +11,7 @@ import {
 } from "../vestpay/datum";
 import {
   cancelSchedule,
+  describeTxError,
   isMine,
   setSchedulePaused,
   withdrawSchedule,
@@ -32,6 +33,7 @@ function credentialLabel(credential: Credential): string {
 
 export function ScheduleCard({ schedule, connected, now, onSubmitted }: ScheduleCardProps) {
   const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const { datum, lovelace } = schedule;
@@ -49,17 +51,22 @@ export function ScheduleCard({ schedule, connected, now, onSubmitted }: Schedule
 
   const otherAssets = datum.vesting.vesting.filter((a) => a.policyId !== "");
 
-  async function run(label: string, action: () => Promise<string>) {
+  async function run(
+    label: string,
+    action: (onStatus: (status: string) => void) => Promise<string>,
+  ) {
     if (!connected) return;
     setBusyAction(label);
+    setStatus(null);
     setError(null);
     try {
-      const txHash = await action();
+      const txHash = await action(setStatus);
       onSubmitted(txHash, label);
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(describeTxError(err));
     } finally {
       setBusyAction(null);
+      setStatus(null);
     }
   }
 
@@ -170,8 +177,8 @@ export function ScheduleCard({ schedule, connected, now, onSubmitted }: Schedule
                     : undefined
             }
             onClick={() =>
-              run(`Withdraw ${formatAda(claimable)} tADA`, () =>
-                withdrawSchedule(connected, schedule),
+              run(`Withdraw ${formatAda(claimable)} tADA`, (onStatus) =>
+                withdrawSchedule(connected, schedule, onStatus),
               )
             }
           >
@@ -187,7 +194,9 @@ export function ScheduleCard({ schedule, connected, now, onSubmitted }: Schedule
               disabled={busy || !mineGuardian}
               title={!mineGuardian ? "Only the guardian can resume" : undefined}
               onClick={() =>
-                run("Resume schedule", () => setSchedulePaused(connected, schedule, false))
+                run("Resume schedule", (onStatus) =>
+                  setSchedulePaused(connected, schedule, false, onStatus),
+                )
               }
             >
               {busyAction === "Resume schedule" ? "Resuming…" : "Resume (guardian)"}
@@ -199,7 +208,9 @@ export function ScheduleCard({ schedule, connected, now, onSubmitted }: Schedule
               disabled={busy || !mineGuardian}
               title={!mineGuardian ? "Only the guardian can pause" : undefined}
               onClick={() =>
-                run("Pause schedule", () => setSchedulePaused(connected, schedule, true))
+                run("Pause schedule", (onStatus) =>
+                  setSchedulePaused(connected, schedule, true, onStatus),
+                )
               }
             >
               {busyAction === "Pause schedule" ? "Pausing…" : "Pause (guardian)"}
@@ -217,7 +228,11 @@ export function ScheduleCard({ schedule, connected, now, onSubmitted }: Schedule
                   ? `Recovery opens ${formatCountdown(datum.vesting.recoveryTime, now)}`
                   : undefined
             }
-            onClick={() => run("Cancel & recover", () => cancelSchedule(connected, schedule))}
+            onClick={() =>
+              run("Cancel & recover", (onStatus) =>
+                cancelSchedule(connected, schedule, onStatus),
+              )
+            }
           >
             {busyAction === "Cancel & recover" ? "Cancelling…" : "Cancel & recover (locker)"}
           </button>
@@ -225,6 +240,12 @@ export function ScheduleCard({ schedule, connected, now, onSubmitted }: Schedule
       ) : (
         <p className="muted">Connect a wallet to act on this schedule.</p>
       )}
+
+      {busy && status ? (
+        <p className="muted" role="status">
+          {status}
+        </p>
+      ) : null}
 
       {error ? (
         <p className="error" role="alert">

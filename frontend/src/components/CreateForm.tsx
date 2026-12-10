@@ -5,6 +5,7 @@ import { assertValidVestPayDatum, type VestPayDatum } from "../vestpay/datum";
 import {
   createSchedule,
   credentialFromAddress,
+  describeTxError,
   type ConnectedWallet,
 } from "../wallet";
 
@@ -128,7 +129,7 @@ export function CreateForm({ connected, balance, onSubmitted }: CreateFormProps)
       const txHash = await createSchedule(connected, datum);
       onSubmitted(txHash, `Create schedule · ${formatAda(lovelace)} tADA`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(describeTxError(err));
     } finally {
       setBusy(false);
     }
