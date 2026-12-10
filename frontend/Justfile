@@ -1,0 +1,25 @@
+# Frontend component (Vite + React + MeshJS) — VestPay
+# Part of vestpay. Consumes ../blueprint/plutus.json (bundled at build time
+# by scripts/bundle-blueprint.mjs) and .env-style VITE_* vars (see
+# .env.example); defaults to keyless Koios preprod.
+
+# Install dependencies only when needed — node_modules is missing, or
+# package.json changed since the last install. Keeps repeat runs fast and
+# quiet. Delete node_modules (or `just clean`) to force a fresh install.
+_install:
+    @if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then npm install --no-fund --no-audit --loglevel=error; fi
+
+# Production build into dist/ (type-checks first).
+build: _install
+    @npm run --silent build
+
+# Unit tests (vitest, pure datum/builder logic — no network).
+test: _install
+    @npm run --silent test
+
+# Dev server (http://localhost:5173 by default).
+dev: _install
+    npm run dev
+
+clean:
+    @rm -rf node_modules dist src/blueprint.generated.ts
