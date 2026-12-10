@@ -125,6 +125,17 @@ async function main() {
       fail("../blueprint/plutus.json has no validators.");
     }
     pass(`Blueprint loaded: ${validators.length} validator(s) ready to deploy against the devnet.`);
+
+    // The VestPay spend validator must be in the blueprint — the off-chain
+    // e2e (off-chain/src/vestpay.e2e.test.ts) deploys it against this devnet.
+    const titles = validators.map((v) => v?.title).filter((t) => typeof t === "string");
+    const vestpay = titles.find((t) => /vestpay/i.test(t) && t.endsWith(".spend"));
+    if (!vestpay) {
+      fail(
+        `../blueprint/plutus.json has no VestPay spend validator (titles: ${titles.join(", ") || "none"}).`,
+      );
+    }
+    pass(`VestPay validator present in blueprint: ${vestpay}.`);
   } else {
     skip("No ../blueprint/plutus.json yet — build the on-chain component to deploy against the devnet.");
   }

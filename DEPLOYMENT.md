@@ -143,3 +143,13 @@ funded with 50 tADA from the ops wallet.
   every withdraw.
 - Pause never moves funds: the pause continuation holds the full
   input value with only the `paused` flag changed.
+
+## Post-demo completion (10 Dec 2026, later the same day)
+
+The treasury-funded schedule reached full vesting and the beneficiary
+claimed the entire remainder (89.414248 tADA) in tx
+[`9769e2a742d0e27a7eecc0eaff98848bb1c796546a16614d62b7fe676632093a`](https://preprod.cexplorer.io/tx/9769e2a742d0e27a7eecc0eaff98848bb1c796546a16614d62b7fe676632093a)
+(block 5512847), completing the schedule lifecycle end-to-end. A
+second schedule created from the live frontend (5 tADA, tx
+`c0e8a24bb9ce7f71c97a05ce6fa2c46c90ed1deb058e02e629117740fdf5b63c`)
+is also live on preprod.
