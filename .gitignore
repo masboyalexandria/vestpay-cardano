@@ -33,3 +33,5 @@ devnet/yaci-cli.history
 logs/
 yaci-cli.history
 frontend/dist/
+
+off-chain/scripts/preprod/deploy.log

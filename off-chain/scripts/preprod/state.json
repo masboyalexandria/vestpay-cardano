@@ -1,0 +1,360 @@
+{
+  "network": "preprod",
+  "txs": [
+    {
+      "label": "ops-fund-split",
+      "txHash": "ff14beba991b9ee769dad40a29523ee7b01df0e57ef59057a454641bdd77b180",
+      "blockHeight": 5512669,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/ff14beba991b9ee769dad40a29523ee7b01df0e57ef59057a454641bdd77b180",
+      "cexplorer": "https://preprod.cexplorer.io/tx/ff14beba991b9ee769dad40a29523ee7b01df0e57ef59057a454641bdd77b180",
+      "confirmedAt": "2026-12-10T12:45:23.668Z",
+      "note": "Split faucet UTxO into collateral/seed UTxOs (3x 20 ADA + 2000 ADA)"
+    },
+    {
+      "label": "beneficiary-funding",
+      "txHash": "65d960f5f1c094add840ace928a0ffc4154be1ee8731e21a8f370b2381d07677",
+      "blockHeight": 5512670,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/65d960f5f1c094add840ace928a0ffc4154be1ee8731e21a8f370b2381d07677",
+      "cexplorer": "https://preprod.cexplorer.io/tx/65d960f5f1c094add840ace928a0ffc4154be1ee8731e21a8f370b2381d07677",
+      "confirmedAt": "2026-12-10T12:47:03.039Z",
+      "note": "Fund beneficiary test wallet with 50 tADA (30 + 20, so a collateral UTxO stays separate)"
+    },
+    {
+      "label": "reference-script-deploy",
+      "txHash": "b12f44cb64639a7df31ed4fc003a6fa1242be8b017f5d3247e556cdf57cd3c71",
+      "blockHeight": 5512671,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/b12f44cb64639a7df31ed4fc003a6fa1242be8b017f5d3247e556cdf57cd3c71",
+      "cexplorer": "https://preprod.cexplorer.io/tx/b12f44cb64639a7df31ed4fc003a6fa1242be8b017f5d3247e556cdf57cd3c71",
+      "confirmedAt": "2026-12-10T12:47:13.684Z",
+      "note": "CIP-33 reference script UTxO carrying the vestpay validator (20 tADA)"
+    },
+    {
+      "label": "treasury-settings-launch",
+      "txHash": "8587ca469595fc73489daf51be030a48ecbbf5e76649e4e35eae646f7a00359a",
+      "blockHeight": 5512675,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/8587ca469595fc73489daf51be030a48ecbbf5e76649e4e35eae646f7a00359a",
+      "cexplorer": "https://preprod.cexplorer.io/tx/8587ca469595fc73489daf51be030a48ecbbf5e76649e4e35eae646f7a00359a",
+      "confirmedAt": "2026-12-10T12:48:29.088Z",
+      "note": "Settings instance holding WalletConfig {members:[ops], threshold:1}; seed ff14beba991b9ee769dad40a29523ee7b01df0e57ef59057a454641bdd77b180#0"
+    },
+    {
+      "label": "treasury-wallet-mint",
+      "txHash": "1568a3d051aac478f2e56451a4f3ddd1137d740206be0e005bed20af22cac884",
+      "blockHeight": 5512676,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/1568a3d051aac478f2e56451a4f3ddd1137d740206be0e005bed20af22cac884",
+      "cexplorer": "https://preprod.cexplorer.io/tx/1568a3d051aac478f2e56451a4f3ddd1137d740206be0e005bed20af22cac884",
+      "confirmedAt": "2026-12-10T12:49:41.769Z",
+      "note": "Smart Wallet mint; admin=guardian=ops; spender recipient_datum_check pins VestPay credential; seed 8587ca469595fc73489daf51be030a48ecbbf5e76649e4e35eae646f7a00359a#1"
+    },
+    {
+      "label": "treasury-deposit",
+      "txHash": "0bb34aaff858cd8b22844f8961aa147accadfde2074219850a616a79cea57abd",
+      "blockHeight": 5512677,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/0bb34aaff858cd8b22844f8961aa147accadfde2074219850a616a79cea57abd",
+      "cexplorer": "https://preprod.cexplorer.io/tx/0bb34aaff858cd8b22844f8961aa147accadfde2074219850a616a79cea57abd",
+      "confirmedAt": "2026-12-10T12:50:44.665Z",
+      "note": "Deposit 500 tADA into the treasury smart wallet"
+    },
+    {
+      "label": "treasury-fund-schedule",
+      "txHash": "433a7656f3f288e298e4af0ffb93599070dd6178714eed819d6166b94a80cb50",
+      "blockHeight": 5512679,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/433a7656f3f288e298e4af0ffb93599070dd6178714eed819d6166b94a80cb50",
+      "cexplorer": "https://preprod.cexplorer.io/tx/433a7656f3f288e298e4af0ffb93599070dd6178714eed819d6166b94a80cb50",
+      "confirmedAt": "2026-12-10T12:51:24.860Z",
+      "note": "One-tx treasury Spend funding a 100 tADA VestPay schedule (start=now-60s, end=now+1800s)"
+    },
+    {
+      "label": "schedule-withdraw1",
+      "txHash": "761ce3f0546835697ab064ad9fa3e5c2cd3ea561af8434e31de7e79f0df68b40",
+      "blockHeight": 5512681,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/761ce3f0546835697ab064ad9fa3e5c2cd3ea561af8434e31de7e79f0df68b40",
+      "cexplorer": "https://preprod.cexplorer.io/tx/761ce3f0546835697ab064ad9fa3e5c2cd3ea561af8434e31de7e79f0df68b40",
+      "confirmedAt": "2026-12-10T12:51:51.285Z",
+      "note": "Beneficiary Claim at validFrom=1796907087000; vested=5370698 lovelace; script via reference script b12f44cb64639a7df31ed4fc003a6fa1242be8b017f5d3247e556cdf57cd3c71#0"
+    },
+    {
+      "label": "schedule-pause",
+      "txHash": "decf1b3f2aa308c463a3c32332feae50aa14009c5a9390a477a7458ea1680dff",
+      "blockHeight": 5512682,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/decf1b3f2aa308c463a3c32332feae50aa14009c5a9390a477a7458ea1680dff",
+      "cexplorer": "https://preprod.cexplorer.io/tx/decf1b3f2aa308c463a3c32332feae50aa14009c5a9390a477a7458ea1680dff",
+      "confirmedAt": "2026-12-10T12:52:24.777Z",
+      "note": "Guardian SetPaused(true); script via reference script b12f44cb64639a7df31ed4fc003a6fa1242be8b017f5d3247e556cdf57cd3c71#0"
+    },
+    {
+      "label": "schedule-resume",
+      "txHash": "0f32f60a51796eaa067f7b98115b90ccc0a0170f5c969b7684e9d28247d520cc",
+      "blockHeight": 5512684,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/0f32f60a51796eaa067f7b98115b90ccc0a0170f5c969b7684e9d28247d520cc",
+      "cexplorer": "https://preprod.cexplorer.io/tx/0f32f60a51796eaa067f7b98115b90ccc0a0170f5c969b7684e9d28247d520cc",
+      "confirmedAt": "2026-12-10T12:53:02.502Z",
+      "note": "Guardian SetPaused(false); script via reference script b12f44cb64639a7df31ed4fc003a6fa1242be8b017f5d3247e556cdf57cd3c71#0"
+    },
+    {
+      "label": "schedule-withdraw2",
+      "txHash": "269adf40543af47f2862932a193dc5c27f3aa60ec925bfc4caa14c4ed55e6d36",
+      "blockHeight": 5512693,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/269adf40543af47f2862932a193dc5c27f3aa60ec925bfc4caa14c4ed55e6d36",
+      "cexplorer": "https://preprod.cexplorer.io/tx/269adf40543af47f2862932a193dc5c27f3aa60ec925bfc4caa14c4ed55e6d36",
+      "confirmedAt": "2026-12-10T12:54:57.358Z",
+      "note": "Beneficiary Claim at validFrom=1796907184000; vested=10585752 lovelace; script via embedded (reference build failed)"
+    },
+    {
+      "label": "direct-schedule-lock",
+      "txHash": "cac742028143779d7b0304cf76769655e8547b335b3f118c916fff9d7bf3b3a1",
+      "blockHeight": 5512695,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/cac742028143779d7b0304cf76769655e8547b335b3f118c916fff9d7bf3b3a1",
+      "cexplorer": "https://preprod.cexplorer.io/tx/cac742028143779d7b0304cf76769655e8547b335b3f118c916fff9d7bf3b3a1",
+      "confirmedAt": "2026-12-10T12:55:13.556Z",
+      "note": "Direct (non-treasury) lock of 10 tADA from the ops wallet"
+    },
+    {
+      "label": "direct-schedule-withdraw",
+      "txHash": "9b654ca8dd10c2f622d31e253964dc84b76c0b6fdeb8eccbbcd36b643cd7b509",
+      "blockHeight": 5512699,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/9b654ca8dd10c2f622d31e253964dc84b76c0b6fdeb8eccbbcd36b643cd7b509",
+      "cexplorer": "https://preprod.cexplorer.io/tx/9b654ca8dd10c2f622d31e253964dc84b76c0b6fdeb8eccbbcd36b643cd7b509",
+      "confirmedAt": "2026-12-10T12:57:05.327Z",
+      "note": "Beneficiary Claim on the direct schedule; script via embedded"
+    }
+  ],
+  "vestpay": {
+    "scriptHash": "708b240be7b8e1df94b5f3b010395a3397924cc0d1e908d521b49fd0",
+    "scriptAddress": "addr_test1wpcgkfqtu7uwrhu5khemqypetgee0yjvcrg7jzx4yx6fl5qdfsx2l"
+  },
+  "ops": {
+    "address": "addr_test1qpkf6g388nre32fz6j25s04rkkeknn4wl6m2mvl9x986lff75wtmv3tsenzaz4lquecs45uz0dycypag29kdxw59x63qvuy7gu",
+    "keyHash": "6c9d22273cc798a922d495483ea3b5b369ceaefeb6adb3e5314fafa5"
+  },
+  "beneficiary": {
+    "address": "addr_test1qp6s6a4asdhn27kletqwn0g24a72s54r0x3ec3jx80na4nt9mpu4dlr9ufk58lczltfeg68jqdpzcfdeq37kchphv7ps0553h2",
+    "keyHash": "750d76bd836f357adfcac0e9bd0aaf7ca852a379a39c46463be7dacd"
+  },
+  "splitTx": {
+    "label": "ops-fund-split",
+    "txHash": "ff14beba991b9ee769dad40a29523ee7b01df0e57ef59057a454641bdd77b180",
+    "blockHeight": 5512669,
+    "cardanoscan": "https://preprod.cardanoscan.io/transaction/ff14beba991b9ee769dad40a29523ee7b01df0e57ef59057a454641bdd77b180",
+    "cexplorer": "https://preprod.cexplorer.io/tx/ff14beba991b9ee769dad40a29523ee7b01df0e57ef59057a454641bdd77b180",
+    "confirmedAt": "2026-12-10T12:45:23.668Z",
+    "note": "Split faucet UTxO into collateral/seed UTxOs (3x 20 ADA + 2000 ADA)"
+  },
+  "beneficiaryFundingTx": {
+    "label": "beneficiary-funding",
+    "txHash": "65d960f5f1c094add840ace928a0ffc4154be1ee8731e21a8f370b2381d07677",
+    "blockHeight": 5512670,
+    "cardanoscan": "https://preprod.cardanoscan.io/transaction/65d960f5f1c094add840ace928a0ffc4154be1ee8731e21a8f370b2381d07677",
+    "cexplorer": "https://preprod.cexplorer.io/tx/65d960f5f1c094add840ace928a0ffc4154be1ee8731e21a8f370b2381d07677",
+    "confirmedAt": "2026-12-10T12:47:03.039Z",
+    "note": "Fund beneficiary test wallet with 50 tADA (30 + 20, so a collateral UTxO stays separate)"
+  },
+  "referenceScript": {
+    "tx": {
+      "label": "reference-script-deploy",
+      "txHash": "b12f44cb64639a7df31ed4fc003a6fa1242be8b017f5d3247e556cdf57cd3c71",
+      "blockHeight": 5512671,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/b12f44cb64639a7df31ed4fc003a6fa1242be8b017f5d3247e556cdf57cd3c71",
+      "cexplorer": "https://preprod.cexplorer.io/tx/b12f44cb64639a7df31ed4fc003a6fa1242be8b017f5d3247e556cdf57cd3c71",
+      "confirmedAt": "2026-12-10T12:48:16.374Z",
+      "note": "Adopted existing reference-script UTxO found on-chain"
+    },
+    "outputIndex": 0,
+    "lovelace": "20000000",
+    "scriptHash": "708b240be7b8e1df94b5f3b010395a3397924cc0d1e908d521b49fd0"
+  },
+  "treasury": {
+    "settings": {
+      "seed": {
+        "txHash": "ff14beba991b9ee769dad40a29523ee7b01df0e57ef59057a454641bdd77b180",
+        "outputIndex": 0
+      },
+      "policyId": "fff059a00d65b47ffc308752791447f4bec5852a8a66502161fbb12f",
+      "tokenName": "73657474696e6773",
+      "tx": {
+        "label": "treasury-settings-launch",
+        "txHash": "8587ca469595fc73489daf51be030a48ecbbf5e76649e4e35eae646f7a00359a",
+        "blockHeight": 5512675,
+        "cardanoscan": "https://preprod.cardanoscan.io/transaction/8587ca469595fc73489daf51be030a48ecbbf5e76649e4e35eae646f7a00359a",
+        "cexplorer": "https://preprod.cexplorer.io/tx/8587ca469595fc73489daf51be030a48ecbbf5e76649e4e35eae646f7a00359a",
+        "confirmedAt": "2026-12-10T12:48:29.088Z",
+        "note": "Settings instance holding WalletConfig {members:[ops], threshold:1}; seed ff14beba991b9ee769dad40a29523ee7b01df0e57ef59057a454641bdd77b180#0"
+      },
+      "utxo": {
+        "txHash": "8587ca469595fc73489daf51be030a48ecbbf5e76649e4e35eae646f7a00359a",
+        "outputIndex": 0,
+        "address": "addr_test1wrllqkdqp4jmglluxzr4y7g5gl6ta3v9929xv5ppv8amztcxczhwh"
+      }
+    },
+    "wallet": {
+      "seed": {
+        "txHash": "8587ca469595fc73489daf51be030a48ecbbf5e76649e4e35eae646f7a00359a",
+        "outputIndex": 1
+      },
+      "policyId": "09b8521f6c5f6a5b28b30e06eb8691a3c211f30fc1593bf995873f13",
+      "tokenName": "76657374706179",
+      "address": "addr_test1wqyms5sld30k5kegkv8qd6uxjx3uyy0nplq4jwlejkrn7ycqad9fc",
+      "spenderScriptHash": "2b77667a211654a4ea2626229bbaa0779985f2b44f158306242577d5",
+      "tx": {
+        "label": "treasury-wallet-mint",
+        "txHash": "1568a3d051aac478f2e56451a4f3ddd1137d740206be0e005bed20af22cac884",
+        "blockHeight": 5512676,
+        "cardanoscan": "https://preprod.cardanoscan.io/transaction/1568a3d051aac478f2e56451a4f3ddd1137d740206be0e005bed20af22cac884",
+        "cexplorer": "https://preprod.cexplorer.io/tx/1568a3d051aac478f2e56451a4f3ddd1137d740206be0e005bed20af22cac884",
+        "confirmedAt": "2026-12-10T12:49:41.769Z",
+        "note": "Smart Wallet mint; admin=guardian=ops; spender recipient_datum_check pins VestPay credential; seed 8587ca469595fc73489daf51be030a48ecbbf5e76649e4e35eae646f7a00359a#1"
+      },
+      "mintedUtxo": {
+        "txHash": "1568a3d051aac478f2e56451a4f3ddd1137d740206be0e005bed20af22cac884",
+        "outputIndex": 0,
+        "lovelace": "1500000"
+      }
+    },
+    "depositTx": {
+      "label": "treasury-deposit",
+      "txHash": "0bb34aaff858cd8b22844f8961aa147accadfde2074219850a616a79cea57abd",
+      "blockHeight": 5512677,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/0bb34aaff858cd8b22844f8961aa147accadfde2074219850a616a79cea57abd",
+      "cexplorer": "https://preprod.cexplorer.io/tx/0bb34aaff858cd8b22844f8961aa147accadfde2074219850a616a79cea57abd",
+      "confirmedAt": "2026-12-10T12:50:44.665Z",
+      "note": "Deposit 500 tADA into the treasury smart wallet"
+    },
+    "walletAfterDeposit": {
+      "lovelace": "501500000"
+    },
+    "fundScheduleTx": {
+      "label": "treasury-fund-schedule",
+      "txHash": "433a7656f3f288e298e4af0ffb93599070dd6178714eed819d6166b94a80cb50",
+      "blockHeight": 5512679,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/433a7656f3f288e298e4af0ffb93599070dd6178714eed819d6166b94a80cb50",
+      "cexplorer": "https://preprod.cexplorer.io/tx/433a7656f3f288e298e4af0ffb93599070dd6178714eed819d6166b94a80cb50",
+      "confirmedAt": "2026-12-10T12:51:24.860Z",
+      "note": "One-tx treasury Spend funding a 100 tADA VestPay schedule (start=now-60s, end=now+1800s)"
+    },
+    "walletAfterFund": {
+      "txHash": "433a7656f3f288e298e4af0ffb93599070dd6178714eed819d6166b94a80cb50",
+      "outputIndex": 1,
+      "lovelace": "401500000"
+    }
+  },
+  "schedule": {
+    "datum": {
+      "beneficiaryHash": "750d76bd836f357adfcac0e9bd0aaf7ca852a379a39c46463be7dacd",
+      "lockerHash": "6c9d22273cc798a922d495483ea3b5b369ceaefeb6adb3e5314fafa5",
+      "guardianHash": "6c9d22273cc798a922d495483ea3b5b369ceaefeb6adb3e5314fafa5",
+      "totalLovelace": "100000000",
+      "startTime": 1796906987105,
+      "endTime": 1796908847105,
+      "recoveryTime": 1796995247105
+    },
+    "lockTxHash": "433a7656f3f288e298e4af0ffb93599070dd6178714eed819d6166b94a80cb50",
+    "lockUtxo": "433a7656f3f288e298e4af0ffb93599070dd6178714eed819d6166b94a80cb50#0",
+    "withdraw1": {
+      "tx": {
+        "label": "schedule-withdraw1",
+        "txHash": "761ce3f0546835697ab064ad9fa3e5c2cd3ea561af8434e31de7e79f0df68b40",
+        "blockHeight": 5512681,
+        "cardanoscan": "https://preprod.cardanoscan.io/transaction/761ce3f0546835697ab064ad9fa3e5c2cd3ea561af8434e31de7e79f0df68b40",
+        "cexplorer": "https://preprod.cexplorer.io/tx/761ce3f0546835697ab064ad9fa3e5c2cd3ea561af8434e31de7e79f0df68b40",
+        "confirmedAt": "2026-12-10T12:51:51.285Z",
+        "note": "Beneficiary Claim at validFrom=1796907087000; vested=5370698 lovelace; script via reference script b12f44cb64639a7df31ed4fc003a6fa1242be8b017f5d3247e556cdf57cd3c71#0"
+      },
+      "validFrom": 1796907087000,
+      "vestedLovelace": "5370698",
+      "continuationUtxo": "761ce3f0546835697ab064ad9fa3e5c2cd3ea561af8434e31de7e79f0df68b40#0",
+      "continuationLovelace": "94629302",
+      "beneficiaryDeltaLovelace": "5133659",
+      "scriptInput": "reference script b12f44cb64639a7df31ed4fc003a6fa1242be8b017f5d3247e556cdf57cd3c71#0"
+    },
+    "pause": {
+      "tx": {
+        "label": "schedule-pause",
+        "txHash": "decf1b3f2aa308c463a3c32332feae50aa14009c5a9390a477a7458ea1680dff",
+        "blockHeight": 5512682,
+        "cardanoscan": "https://preprod.cardanoscan.io/transaction/decf1b3f2aa308c463a3c32332feae50aa14009c5a9390a477a7458ea1680dff",
+        "cexplorer": "https://preprod.cexplorer.io/tx/decf1b3f2aa308c463a3c32332feae50aa14009c5a9390a477a7458ea1680dff",
+        "confirmedAt": "2026-12-10T12:52:24.777Z",
+        "note": "Guardian SetPaused(true); script via reference script b12f44cb64639a7df31ed4fc003a6fa1242be8b017f5d3247e556cdf57cd3c71#0"
+      },
+      "utxo": "decf1b3f2aa308c463a3c32332feae50aa14009c5a9390a477a7458ea1680dff#0",
+      "lovelace": "94629302"
+    },
+    "pausedClaim": {
+      "builderError": "Cannot withdraw: schedule is paused (guardian must resume first)",
+      "manualBuildError": "spend: script evaluation failed: Spend[1] failed: Error evaluated\nscript: 708b240be7b8e1df94b5f3b010395a3397924cc0d1e908d521b49fd0\nspent budget: { mem: 36777, steps: 13894795 }",
+      "checkedAt": "2026-12-10T12:52:27.100Z"
+    },
+    "resume": {
+      "tx": {
+        "label": "schedule-resume",
+        "txHash": "0f32f60a51796eaa067f7b98115b90ccc0a0170f5c969b7684e9d28247d520cc",
+        "blockHeight": 5512684,
+        "cardanoscan": "https://preprod.cardanoscan.io/transaction/0f32f60a51796eaa067f7b98115b90ccc0a0170f5c969b7684e9d28247d520cc",
+        "cexplorer": "https://preprod.cexplorer.io/tx/0f32f60a51796eaa067f7b98115b90ccc0a0170f5c969b7684e9d28247d520cc",
+        "confirmedAt": "2026-12-10T12:53:02.502Z",
+        "note": "Guardian SetPaused(false); script via reference script b12f44cb64639a7df31ed4fc003a6fa1242be8b017f5d3247e556cdf57cd3c71#0"
+      },
+      "utxo": "0f32f60a51796eaa067f7b98115b90ccc0a0170f5c969b7684e9d28247d520cc#0"
+    },
+    "withdraw2": {
+      "tx": {
+        "label": "schedule-withdraw2",
+        "txHash": "269adf40543af47f2862932a193dc5c27f3aa60ec925bfc4caa14c4ed55e6d36",
+        "blockHeight": 5512693,
+        "cardanoscan": "https://preprod.cardanoscan.io/transaction/269adf40543af47f2862932a193dc5c27f3aa60ec925bfc4caa14c4ed55e6d36",
+        "cexplorer": "https://preprod.cexplorer.io/tx/269adf40543af47f2862932a193dc5c27f3aa60ec925bfc4caa14c4ed55e6d36",
+        "confirmedAt": "2026-12-10T12:54:57.358Z",
+        "note": "Beneficiary Claim at validFrom=1796907184000; vested=10585752 lovelace; script via embedded (reference build failed)"
+      },
+      "validFrom": 1796907184000,
+      "vestedLovelace": "10585752",
+      "continuationUtxo": "269adf40543af47f2862932a193dc5c27f3aa60ec925bfc4caa14c4ed55e6d36#0",
+      "continuationLovelace": "89414248",
+      "beneficiaryDeltaLovelace": "4909420",
+      "scriptInput": "embedded script (reference-script submit was refused; see deploy log)"
+    }
+  },
+  "directSchedule": {
+    "datum": {
+      "beneficiaryHash": "750d76bd836f357adfcac0e9bd0aaf7ca852a379a39c46463be7dacd",
+      "lockerHash": "6c9d22273cc798a922d495483ea3b5b369ceaefeb6adb3e5314fafa5",
+      "guardianHash": "6c9d22273cc798a922d495483ea3b5b369ceaefeb6adb3e5314fafa5",
+      "totalLovelace": "10000000",
+      "startTime": 1796907269249,
+      "endTime": 1796907899249,
+      "recoveryTime": 1796994299249
+    },
+    "lockTx": {
+      "label": "direct-schedule-lock",
+      "txHash": "cac742028143779d7b0304cf76769655e8547b335b3f118c916fff9d7bf3b3a1",
+      "blockHeight": 5512695,
+      "cardanoscan": "https://preprod.cardanoscan.io/transaction/cac742028143779d7b0304cf76769655e8547b335b3f118c916fff9d7bf3b3a1",
+      "cexplorer": "https://preprod.cexplorer.io/tx/cac742028143779d7b0304cf76769655e8547b335b3f118c916fff9d7bf3b3a1",
+      "confirmedAt": "2026-12-10T12:55:13.556Z",
+      "note": "Direct (non-treasury) lock of 10 tADA from the ops wallet"
+    },
+    "lockUtxo": "cac742028143779d7b0304cf76769655e8547b335b3f118c916fff9d7bf3b3a1#0",
+    "withdraw": {
+      "tx": {
+        "label": "direct-schedule-withdraw",
+        "txHash": "9b654ca8dd10c2f622d31e253964dc84b76c0b6fdeb8eccbbcd36b643cd7b509",
+        "blockHeight": 5512699,
+        "cardanoscan": "https://preprod.cardanoscan.io/transaction/9b654ca8dd10c2f622d31e253964dc84b76c0b6fdeb8eccbbcd36b643cd7b509",
+        "cexplorer": "https://preprod.cexplorer.io/tx/9b654ca8dd10c2f622d31e253964dc84b76c0b6fdeb8eccbbcd36b643cd7b509",
+        "confirmedAt": "2026-12-10T12:57:05.327Z",
+        "note": "Beneficiary Claim on the direct schedule; script via embedded"
+      },
+      "validFrom": 1796907316000,
+      "continuationUtxo": "9b654ca8dd10c2f622d31e253964dc84b76c0b6fdeb8eccbbcd36b643cd7b509#0",
+      "continuationLovelace": "9257921",
+      "beneficiaryDeltaLovelace": "433776"
+    }
+  },
+  "finalBalances": {
+    "Ops wallet": "9431713739",
+    "Beneficiary wallet": "60476855",
+    "Treasury smart wallet": "401500000",
+    "Treasury-funded schedule remainder (269adf40543af47f2862932a193dc5c27f3aa60ec925bfc4caa14c4ed55e6d36#0)": "89414248",
+    "Direct schedule remainder (9b654ca8dd10c2f622d31e253964dc84b76c0b6fdeb8eccbbcd36b643cd7b509#0)": "9257921"
+  }
+}
