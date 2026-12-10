@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install just
+        uses: extractions/setup-just@v2
+
+      - name: Install Aiken v1.1.24
+        run: |
+          curl -sL https://github.com/aiken-lang/aiken/releases/download/v1.1.24/aiken-x86_64-unknown-linux-musl.tar.gz -o /tmp/aiken.tgz
+          mkdir -p /tmp/aiken-bin
+          tar -xzf /tmp/aiken.tgz -C /tmp/aiken-bin
+          echo "/tmp/aiken-bin/aiken-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
+          /tmp/aiken-bin/aiken-x86_64-unknown-linux-musl/aiken --version
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java 21 (Yaci DevKit)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Yaci DevKit
+        run: npm install -g @bloxbean/yaci-devkit@0.12
+
+      - name: just build
+        run: just build
+
+      - name: just test (devnet e2e required)
+        env:
+          CARDANO_INIT_REQUIRE_DEVNET: "1"
+        run: just test
